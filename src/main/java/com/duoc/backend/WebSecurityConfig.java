@@ -24,6 +24,19 @@ class WebSecurityConfig{
         http
                 .csrf((csrf) -> csrf
                         .disable())
+                .headers((headers) -> headers
+                        .contentSecurityPolicy((csp) -> csp
+                                .policyDirectives("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'self'; form-action 'self'")
+                        )
+                        .frameOptions((frame) -> frame.deny())
+                        .httpStrictTransportSecurity((hsts) -> hsts
+                                .includeSubDomains(true)
+                                .maxAgeInSeconds(31536000)
+                        )
+                        .referrerPolicy((referrer) -> referrer
+                                .policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
+                        )
+                )
                 .authorizeHttpRequests( authz -> authz
                         .requestMatchers(HttpMethod.POST, Constants.LOGIN_URL).permitAll()
                         .requestMatchers(HttpMethod.GET, Constants.LOGIN_URL).permitAll()
